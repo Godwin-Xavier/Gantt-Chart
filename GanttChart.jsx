@@ -3089,7 +3089,16 @@ export default function GanttChart() {
         scale: 2,
         logging: false,
         useCORS: true,
-        allowTaint: true
+        allowTaint: true,
+        // html2canvas renders a cloned document where CSS animations restart,
+        // so staggered row fade-ins were captured half-faded or blank.
+        // Kill animations in the clone itself rather than relying on React
+        // having re-rendered the is-downloading class in time.
+        onclone: (clonedDoc) => {
+          const style = clonedDoc.createElement('style');
+          style.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+          clonedDoc.head.appendChild(style);
+        }
       });
 
       if (format === 'pdf') {
