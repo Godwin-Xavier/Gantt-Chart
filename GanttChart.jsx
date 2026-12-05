@@ -709,6 +709,7 @@ export default function GanttChart() {
       showCost: typeof overrides.showCost === 'boolean' ? overrides.showCost : false,
       showTotals: typeof overrides.showTotals === 'boolean' ? overrides.showTotals : true,
       showStatus: typeof overrides.showStatus === 'boolean' ? overrides.showStatus : true,
+      showPreparedBy: typeof overrides.showPreparedBy === 'boolean' ? overrides.showPreparedBy : true,
       currency: typeof overrides.currency === 'string' && overrides.currency.length > 0 ? overrides.currency : '$',
       loginDateSeed: projectLoginSeed,
       updatedAt: typeof overrides.updatedAt === 'string' ? overrides.updatedAt : new Date().toISOString()
@@ -727,6 +728,7 @@ export default function GanttChart() {
   const [showCost, setShowCost] = useState(false);
   const [showTotals, setShowTotals] = useState(true);
   const [showStatus, setShowStatus] = useState(true);
+  const [showPreparedBy, setShowPreparedBy] = useState(true);
   const [currency, setCurrency] = useState('$');
   const [statusVisibility, setStatusVisibility] = useState({
     [STATUS_NOT_STARTED]: true,
@@ -1476,6 +1478,7 @@ export default function GanttChart() {
     showCost,
     showTotals,
     showStatus,
+    showPreparedBy,
     currency,
     loginDateSeed,
     updatedAt: new Date().toISOString()
@@ -1607,6 +1610,7 @@ export default function GanttChart() {
     showCost,
     showTotals,
     showStatus,
+    showPreparedBy,
     currency,
     loginDateSeed
   ]);
@@ -1631,6 +1635,7 @@ export default function GanttChart() {
     setShowCost(typeof selectedProject.showCost === 'boolean' ? selectedProject.showCost : false);
     setShowTotals(typeof selectedProject.showTotals === 'boolean' ? selectedProject.showTotals : true);
     setShowStatus(typeof selectedProject.showStatus === 'boolean' ? selectedProject.showStatus : true);
+    setShowPreparedBy(typeof selectedProject.showPreparedBy === 'boolean' ? selectedProject.showPreparedBy : true);
     setCurrency(typeof selectedProject.currency === 'string' && selectedProject.currency.length > 0 ? selectedProject.currency : '$');
     setNewHoliday('');
     setShowHolidayManager(false);
@@ -1701,6 +1706,7 @@ export default function GanttChart() {
     showCost,
     showTotals,
     showStatus,
+    showPreparedBy,
     currency,
     loginDateSeed,
     authSession.isAuthenticated,
@@ -1954,6 +1960,7 @@ export default function GanttChart() {
     showCost,
     showTotals,
     showStatus,
+    showPreparedBy,
     currency,
     loginDateSeed
   ]);
@@ -2972,6 +2979,7 @@ export default function GanttChart() {
         if (typeof data.showCost === 'boolean') setShowCost(data.showCost);
         if (typeof data.showTotals === 'boolean') setShowTotals(data.showTotals);
         if (typeof data.showStatus === 'boolean') setShowStatus(data.showStatus);
+        if (typeof data.showPreparedBy === 'boolean') setShowPreparedBy(data.showPreparedBy);
         if (typeof data.currency === 'string' && data.currency.length > 0) setCurrency(data.currency);
         if (Array.isArray(data.reminders)) setReminders(data.reminders);
         if (Array.isArray(data.dismissedAutoAlerts)) setDismissedAutoAlerts(data.dismissedAutoAlerts);
@@ -3058,6 +3066,7 @@ export default function GanttChart() {
           showCost: activeProject ? activeProject.showCost : showCost,
           showTotals: activeProject ? activeProject.showTotals : showTotals,
           showStatus: activeProject ? activeProject.showStatus : showStatus,
+          showPreparedBy: activeProject ? activeProject.showPreparedBy !== false : showPreparedBy,
           currency: activeProject ? activeProject.currency : currency,
           reminders,
           dismissedAutoAlerts,
@@ -3319,6 +3328,7 @@ export default function GanttChart() {
         showCost,
         showTotals,
         showStatus,
+        showPreparedBy,
         currency,
         loginDateSeed
       };
@@ -3338,6 +3348,7 @@ export default function GanttChart() {
     showCost,
     showTotals,
     showStatus,
+    showPreparedBy,
     currency,
     loginDateSeed
   ]);
@@ -5151,7 +5162,8 @@ export default function GanttChart() {
                     { id: 'menuShowDates', label: 'Show Dates', checked: showDates, onChange: (v) => setShowDates(v) },
                     { id: 'menuShowQuarters', label: 'Show in Quarters', checked: showQuarters, onChange: (v) => setShowQuarters(v) },
                     { id: 'menuShowTotals', label: 'Show Total', checked: showTotals, onChange: (v) => setShowTotals(v) },
-                    { id: 'menuShowStatus', label: 'Show Status', checked: showStatus, onChange: (v) => setShowStatus(v) }
+                    { id: 'menuShowStatus', label: 'Show Status', checked: showStatus, onChange: (v) => setShowStatus(v) },
+                    { id: 'menuShowPreparedBy', label: 'Show "Prepared by" note', checked: showPreparedBy, onChange: (v) => setShowPreparedBy(v) }
                   ].map((item) => (
                     <label
                       key={item.id}
@@ -7819,21 +7831,23 @@ export default function GanttChart() {
                 </div>
               )}
 
-              <div style={{
-                textAlign: 'center',
-                borderTop: '1px solid #e2e8f0',
-                padding: '0.8rem',
-                background: '#ffffff'
-              }}>
-                <p style={{
-                  fontSize: '0.78rem',
-                  color: '#94a3b8',
-                  fontWeight: '800',
-                  margin: 0
+              {showPreparedBy && (
+                <div style={{
+                  textAlign: 'center',
+                  borderTop: '1px solid #e2e8f0',
+                  padding: '0.8rem',
+                  background: '#ffffff'
                 }}>
-                  Note: Prepared by Tag Sales Operations team
-                </p>
-              </div>
+                  <p style={{
+                    fontSize: '0.78rem',
+                    color: '#94a3b8',
+                    fontWeight: '800',
+                    margin: 0
+                  }}>
+                    Note: Prepared by Tag Sales Operations team
+                  </p>
+                </div>
+              )}
             </div>
           ) : (
             <div className="timeline-grid-scroll" style={{ overflowX: 'auto' }}>
@@ -8021,11 +8035,13 @@ export default function GanttChart() {
                   </div>
                 )}
 
+                {showPreparedBy && (
                 <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '1rem', background: '#ffffff' }}>
                   <p style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: '800', margin: 0 }}>
                     Note: Prepared by Tag Sales Operations team
                   </p>
                 </div>
+                )}
               </div>
             </div>
           )}
